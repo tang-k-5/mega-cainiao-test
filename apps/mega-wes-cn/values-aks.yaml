@@ -1,0 +1,3 @@
+image:
+  repository: acrcnwesimagerepoqa.azurecr.io/mega-wes-cn
+  tag: "latest"

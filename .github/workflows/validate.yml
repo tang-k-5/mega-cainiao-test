@@ -1,0 +1,32 @@
+name: Validate
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install helm
+        uses: azure/setup-helm@v4
+
+      - name: Validate YAML syntax
+        run: |
+          find . -name "*.yaml" -o -name "*.yml" | \
+            grep -v "^\./\.git/" | grep -v "^\./\.github/" | \
+            while read f; do
+              echo "Checking $f"
+              python3 -c "import yaml, sys; list(yaml.safe_load_all(open('$f')))" || exit 1
+            done
+
+      - name: Helm lint all charts
+        run: |
+          find . -name "Chart.yaml" | grep -v "^\./\.git/" | while read chart; do
+            dir=$(dirname "$chart")
+            echo "Linting $dir"
+            helm lint "$dir"
+          done
